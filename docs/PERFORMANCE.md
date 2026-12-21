@@ -84,23 +84,24 @@
 - 拖动滑块时，`ApplySettings()` 会触发全场景扫描；现在合并到约 8 Hz（120 ms 防抖），关闭面板时立即冲刷一次，滑块跟手、场景更新不堆积。
 - 设置保存仍保留 250 ms 防抖。
 - **Esc 现在一步关闭设置页**：有子页时先退子页；此前如果 EventSystem 里残留一个隐藏输入框的选中态，第一次 Esc 只会取消选中，需要按两次。
-- Ollama 模型列表改为第一次打开设置页时才请求（原来场景启动时就请求 `/api/tags`）；启动时设置页的“应用并保存”也不再额外写一次磁盘。
+- AI 模型列表改为第一次打开设置页时才请求（原来场景启动时就请求 `/api/tags`）；启动时设置页的“应用并保存”也不再额外写一次磁盘。
 - 大量诊断日志改为仅 `MATE_SETTINGS_LOG=1` 时输出。
 
-### 6. 聊天（Ollama）
+### 6. 聊天（模块化 AI / Magpie）
 
-`Assets/ollama-unity/ChatOllama.cs`、`Assets/ollama-unity/Ollama/Chat.cs`、`Assets/ollama-unity/Ollama/Requests.cs`
+`Assets/MATE ENGINE - Scripts/AI/{AiConfig,AiClient,AiChat,ChatOllama}.cs`
 
+- AI 接入已模块化：`AiConfig` 读写 `ai.json`（`baseUrl`/`apiKey`/`model`，可用 Magpie agent 插件或游戏内设置写入），`AiClient` 走 OpenAI 兼容的 `/v1/models` 与 `/v1/chat/completions`（SSE），`AiChat` 保留原 `ZomeAI.json` 历史格式。默认连接本机 Magpie 网关 `http://127.0.0.1:3425/v1`，不再依赖 `11434` 反向代理，也不再依赖本地 Ollama 服务。
 - 不再每帧强制抢输入焦点；只有应用从失焦恢复时才重新激活输入框，用户去点设置或别处不会被瞬间拉回。
-- 实现 `CancelRequests()`：流式生成支持 `CancellationToken`，取消时会中断阻塞中的 `ReadLineAsync`（释放网络流），保留已生成的部分回答，否则移除尚未得到回复的用户消息，保持对话历史合法。
+- 实现 `CancelRequests()`：流式生成支持 `CancellationToken`，取消时 `AiClient` 中止 `UnityWebRequest`，保留已生成的部分回答，否则移除尚未得到回复的用户消息，保持对话历史合法。
 - 输入框在生成期间按 Esc 可中止当前请求，避免模型卡住聊天界面；气泡显示“（已停止）”或已生成的部分内容。
 - 聊天历史改为在主线程序列化、工作线程原子写文件（临时文件 + 替换）；写入串行化，避免并发保存互相覆盖。
 - 加载历史时不再为每个气泡单独启动滚动协程，只在最后滚动一次。
 
 ### 7. 体积与内存
 
-- 移除未使用的 LLMUnity/llama.cpp：删掉 `Assets/LLMUnity` 与 `Assets/StreamingAssets/undreamai-v1.2.5-llamacpp`（约 234 MB 运行时），聊天只走 Ollama。
-- 原来位于 LLMUnity 的 `ChatMessage`、`ChatListWrapper` 移入 `ollama` 命名空间；`Bubble`/`InputBubble` 复制为 `Assets/MATE ENGINE - Scripts/Tools/ChatBubble.cs`，不再依赖 LLMUnity。
+- 移除未使用的 LLMUnity/llama.cpp：删掉 `Assets/LLMUnity` 与 `Assets/StreamingAssets/undreamai-v1.2.5-llamacpp`（约 234 MB 运行时）；聊天层现位于 `MateEngine.AI` 命名空间，只走 OpenAI 兼容网关。
+- 原来位于 LLMUnity 的 `ChatMessage`、`ChatListWrapper` 移入 `MateEngine.AI`；`Bubble`/`InputBubble` 复制为 `Assets/MATE ENGINE - Scripts/Tools/ChatBubble.cs`，不再依赖 LLMUnity。
 - `AISystemPromptBinder` 只保存系统提示词到 `ZomeAI_prompt.txt`，不再持有本地 LLM 引用；`MEVoicePack` 的聊天音频覆盖目标改为 `ChatOllama`。
 - 清除 `LiberationSans SDF` 对 4 个静态 CJK fallback 字体的引用（约 22 MB 资源），统一用 2048×2048 的动态 Noto Sans SC fallback（采样 48 px，比 64 px 降低约 40% 字形生成工作）。中文界面、设置、AI 页已截图验证无缺字。
 - 移除开发/未使用包：collab-proxy、feature.development、memoryprofiler、multiplayer.center、visualscripting，以及 androidjni/terrain/tilemap/xr 等未使用模块；显式保留 UniGLTF 编译所需的 Burst。

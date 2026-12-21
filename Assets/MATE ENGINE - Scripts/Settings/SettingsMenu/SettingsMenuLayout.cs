@@ -347,6 +347,7 @@ public class SettingsMenuLayout : MonoBehaviour
             ApplyTheme();
             ApplyLocale();
             RefreshAllControls();
+            dropdownsHandler?.RefreshOllamaModels();
         }
         ResetToMainPage();
     }
@@ -1130,7 +1131,7 @@ public class SettingsMenuLayout : MonoBehaviour
                 SetTopLeft(inputRt, 0f, 26f, RowW, 154f);
                 StyleAiInput();
             }
-            MakeText(row, "Attribution", "聊天由本机 Ollama 服务提供", "Chat is served by your local Ollama service", 14.5f,
+            MakeText(row, "Attribution", "聊天由 AI 网关提供（默认 Magpie）", "Chat is served through your AI gateway (Magpie by default)", 14.5f,
                 Role.TextMuted, TextAlignmentOptions.MidlineLeft, 0f, 186f, RowW, 20f);
         }
         else
@@ -1146,7 +1147,7 @@ public class SettingsMenuLayout : MonoBehaviour
                 if (chat != null) chat.ClearChatHistory();
             });
         AddDivider(ctx);
-        AddDropdownRow(ctx, "Ollama 模型", "Ollama Model", ollamaDropdown);
+        AddDropdownRow(ctx, "AI 模型", "AI Model", ollamaDropdown);
         AddDropdownRow(ctx, "上下文长度", "Context Length", contextDropdown);
     }
 

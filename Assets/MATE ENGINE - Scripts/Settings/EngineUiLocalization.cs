@@ -43,7 +43,7 @@ public class EngineUiLocalization : MonoBehaviour
         { "Clothes 8", "服装 8" },
 
         { "LLMUnity (Default)", "LLMUnity (默认)" },
-        { "Ollama (Experimental)", "Ollama (实验性)" },
+        { "Ollama (Experimental)", "AI (实验性)" },
 
         { "GO BACK", "返回" },
         { "BACK", "返回" },
@@ -81,7 +81,7 @@ public class EngineUiLocalization : MonoBehaviour
         { "LOW", "低" },
         { "STANDARD", "默认" },
         { "GALAXY", "星空" },
-        { "OLLAMA MODEL", "Ollama 模型" },
+        { "OLLAMA MODEL", "AI 模型" },
         { "CONTEXT LENGTH", "上下文长度" },
         { "DEV DEBUGGING", "开发调试" },
         { "Debug AWH BaseOffSet", "AWH 偏移" },

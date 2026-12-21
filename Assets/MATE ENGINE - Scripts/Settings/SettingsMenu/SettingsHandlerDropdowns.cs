@@ -1,7 +1,7 @@
 using UnityEngine;
 using TMPro;
 using System.Collections.Generic;
-using ollama;
+using MateEngine.AI;
 using UnityEngine.Localization.Settings;
 
 public class SettingsHandlerDropdowns : MonoBehaviour
@@ -63,6 +63,7 @@ public class SettingsHandlerDropdowns : MonoBehaviour
         if (ollamaModelDropdown != null)
         {
             ollamaModelDropdown.ClearOptions();
+            ollamaModelDropdown.SetValueWithoutNotify(0);
         }
 
         if (particleDropdown != null)
@@ -78,6 +79,7 @@ public class SettingsHandlerDropdowns : MonoBehaviour
     // The Ollama model list is only needed once the settings page is actually visible. Starting
     // this HTTP request at scene load delayed startup without changing anything on screen.
     private bool ollamaRequested;
+    private bool ollamaPopulating;
     public void EnsureOllamaModels()
     {
         if (ollamaRequested || ollamaModelDropdown == null) return;
@@ -85,33 +87,81 @@ public class SettingsHandlerDropdowns : MonoBehaviour
         _ = PopulateOllamaModels();
     }
 
+    /// <summary>Re-read the gateway's model list (e.g. the user changed it in Magpie).</summary>
+    public void RefreshOllamaModels()
+    {
+        if (ollamaModelDropdown == null) return;
+        _ = PopulateOllamaModels();
+    }
+
     private async System.Threading.Tasks.Task PopulateOllamaModels()
     {
-        var models = await Ollama.List();
+        if (ollamaPopulating) return;
+        ollamaPopulating = true;
+        try
+        {
+            await PopulateOllamaModelsCore();
+        }
+        finally
+        {
+            ollamaPopulating = false;
+        }
+    }
+
+    private async System.Threading.Tasks.Task PopulateOllamaModelsCore()
+    {
+        List<KeyValuePair<string, string>> models;
+        try
+        {
+            models = await AiClient.ListModels();
+        }
+        catch (System.Exception e)
+        {
+            Debug.LogWarning("[AI] Could not list models: " + e.Message);
+            models = new List<KeyValuePair<string, string>>();
+        }
         if (ollamaModelDropdown == null) return;
         ollamaModelDropdown.ClearOptions();
         ollamaModelOptions.Clear();
-        if (models == null || models.Length == 0)
+        if (models == null || models.Count == 0)
         {
-            Debug.LogWarning("No Ollama models found.");
+            Debug.LogWarning("[AI] No models found from the configured AI gateway.");
             ollamaHasNoModels = true;
             ollamaModelDropdown.AddOptions(new List<string> { SettingsLocalization.Tr("N/A", "无") });
             return;
         }
         ollamaHasNoModels = false;
+        var labels = new List<string>();
         foreach (var model in models)
-            ollamaModelOptions.Add(model.name);
-        ollamaModelDropdown.AddOptions(ollamaModelOptions);
+        {
+            ollamaModelOptions.Add(model.Key);
+            labels.Add(string.IsNullOrEmpty(model.Value) || model.Value == model.Key
+                ? model.Key
+                : model.Value + " · " + model.Key);
+        }
+        ollamaModelDropdown.AddOptions(labels);
         ollamaModelDropdown.onValueChanged.RemoveListener(OnOllamaModelChanged);
         ollamaModelDropdown.onValueChanged.AddListener(OnOllamaModelChanged);
-        if (!string.IsNullOrEmpty(SaveLoadHandler.Instance.data.ollamaModel))
+        string selected = AiConfig.Load().model;
+        if (string.IsNullOrEmpty(selected)) selected = SaveLoadHandler.Instance.data.ollamaModel;
+        if (!string.IsNullOrEmpty(selected))
         {
-            int index = ollamaModelOptions.IndexOf(SaveLoadHandler.Instance.data.ollamaModel);
+            int index = ollamaModelOptions.IndexOf(selected);
             if (index >= 0) ollamaModelDropdown.SetValueWithoutNotify(index);
+            else
+            {
+                // Keep the configured model visible even when the gateway no longer offers it.
+                ollamaModelOptions.Insert(0, selected);
+                labels.Insert(0, selected + " (offline)");
+                ollamaModelDropdown.ClearOptions();
+                ollamaModelDropdown.AddOptions(labels);
+                ollamaModelDropdown.SetValueWithoutNotify(0);
+            }
         }
         else
         {
             SaveLoadHandler.Instance.data.ollamaModel = ollamaModelOptions[0];
+            AiConfig.SetModel(ollamaModelOptions[0]);
         }
     }
 
@@ -160,7 +210,9 @@ public class SettingsHandlerDropdowns : MonoBehaviour
     
     void OnOllamaModelChanged(int index)
     {
+        if (index < 0 || index >= ollamaModelOptions.Count) return;
         SaveLoadHandler.Instance.data.ollamaModel = ollamaModelOptions[index];
+        AiConfig.SetModel(ollamaModelOptions[index]);
         SaveLoadHandler.Instance.SaveToDisk();
     }
 

@@ -52,6 +52,16 @@ public static class ChatTmpAssets
             Debug.LogWarning("[ChatTmp] no chat font found; bubbles will use the TMP default font");
         }
 
+        // LXGW WenKai covers CJK and Latin but not every symbol, modifier letter or
+        // script the model may use in kaomoji. Add Noto fallbacks so characters like
+        // ✧ (U+2727), ˃/˂/ᴗ/ᵕ (IPA and modifier letters), ๑ (Thai) and و (Arabic)
+        // render as glyphs instead of tofu boxes.
+        AddFallbackFont("NotoSans-Regular");
+        AddFallbackFont("NotoSansSymbols-Regular");
+        AddFallbackFont("NotoSansSymbols2-Regular");
+        AddFallbackFont("NotoSansThai-Regular");
+        AddFallbackFont("NotoSansArabic-Regular");
+
         try
         {
             EmojiAsset = BuildEmojiAsset();
@@ -59,6 +69,32 @@ public static class ChatTmpAssets
         catch (Exception e)
         {
             Debug.LogWarning("[ChatTmp] failed to build emoji sprite asset: " + e);
+        }
+    }
+
+    static void AddFallbackFont(string resourceName)
+    {
+        if (FontAsset == null) return;
+        Font fallbackFont = Resources.Load<Font>("Fonts/" + resourceName);
+        if (fallbackFont == null)
+        {
+            Debug.LogWarning("[ChatTmp] fallback font not found: " + resourceName);
+            return;
+        }
+        try
+        {
+            TMP_FontAsset fallback = TMP_FontAsset.CreateFontAsset(fallbackFont, 90, 9,
+                GlyphRenderMode.SDFAA, 2048, 2048, AtlasPopulationMode.Dynamic, true);
+            if (fallback == null) return;
+            fallback.name = resourceName + " SDF";
+            if (FontAsset.fallbackFontAssetTable == null)
+                FontAsset.fallbackFontAssetTable = new List<TMP_FontAsset>();
+            if (!FontAsset.fallbackFontAssetTable.Contains(fallback))
+                FontAsset.fallbackFontAssetTable.Add(fallback);
+        }
+        catch (Exception e)
+        {
+            Debug.LogWarning("[ChatTmp] failed to create fallback font asset " + resourceName + ": " + e);
         }
     }
 

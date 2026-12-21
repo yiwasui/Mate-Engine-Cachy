@@ -15,6 +15,7 @@ using UnityEngine.UI;
 ///   MATE_SETTINGS_AVATAR_LOG=1       log every humanoid bone screen X used for docking
 ///   MATE_SETTINGS_AVATAR_SHIFT=<px>  pretend the avatar sits that many px further right
 ///   MATE_SETTINGS_WINDOW_X=<px>      move the app window to this desktop X before opening
+///   MATE_AI_PROBE=<message>          activate the chat, send one message and log the reply; then quit
 /// Unset in normal launches.
 /// </summary>
 public class SettingsDebugAutoOpen : MonoBehaviour
@@ -22,7 +23,9 @@ public class SettingsDebugAutoOpen : MonoBehaviour
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     private static void Install()
     {
-        if (System.Environment.GetEnvironmentVariable("MATE_AUTO_OPEN_SETTINGS") != "1") return;
+        bool autoOpen = System.Environment.GetEnvironmentVariable("MATE_AUTO_OPEN_SETTINGS") == "1";
+        bool aiProbe = !string.IsNullOrEmpty(System.Environment.GetEnvironmentVariable("MATE_AI_PROBE"));
+        if (!autoOpen && !aiProbe) return;
         var go = new GameObject("SettingsDebugAutoOpen");
         DontDestroyOnLoad(go);
         go.AddComponent<SettingsDebugAutoOpen>();
@@ -30,6 +33,13 @@ public class SettingsDebugAutoOpen : MonoBehaviour
 
     private IEnumerator Start()
     {
+        string aiProbe = System.Environment.GetEnvironmentVariable("MATE_AI_PROBE");
+        if (!string.IsNullOrEmpty(aiProbe))
+        {
+            yield return StartCoroutine(RunAiProbe(aiProbe));
+            yield break;
+        }
+
         string winX = System.Environment.GetEnvironmentVariable("MATE_SETTINGS_WINDOW_X");
         if (!string.IsNullOrEmpty(winX) && int.TryParse(winX, out int wx))
         {
@@ -154,7 +164,7 @@ public class SettingsDebugAutoOpen : MonoBehaviour
                 {
                     if (tx == null) continue;
                     bool interesting = tx.name == "Heading" || tx.name == "PromptLabel" || tx.name == "Attribution" ||
-                                       (tx.name == "Label" && tx.text != null && tx.text.Contains("Ollama"));
+                                       (tx.name == "Label" && tx.text != null && tx.text.Contains("AI 模型"));
                     if (!interesting) continue;
                     if (!tx.gameObject.activeInHierarchy) continue;
                     Debug.Log("[SettingsDebug] TMPCHECK name=" + tx.name + " text='" + tx.text + "' chars=" + tx.textInfo.characterCount +
@@ -314,5 +324,83 @@ public class SettingsDebugAutoOpen : MonoBehaviour
             panel.gameObject.SetActive(true);
             Debug.Log("[SettingsDebug] auto-opened subpage " + panelName);
         }
+    }
+
+    private IEnumerator RunAiProbe(string message)
+    {
+        ChatOllama chat = null;
+        foreach (var c in Resources.FindObjectsOfTypeAll<ChatOllama>())
+        {
+            if (c == null) continue;
+            chat = c;
+            break;
+        }
+        if (chat == null)
+        {
+            Debug.LogError("[AiProbe] ChatOllama not found");
+            yield break;
+        }
+
+        const System.Reflection.BindingFlags flags =
+            System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic;
+        var inputField = typeof(ChatOllama).GetField("inputBubble", flags);
+        var blockField = typeof(ChatOllama).GetField("blockInput", flags);
+        var bubbleField = typeof(ChatOllama).GetField("aiBubbleText", flags);
+        var submitMethod = typeof(ChatOllama).GetMethod("onInputFieldSubmit", flags);
+
+        // The chat lives under a panel that is itself inactive until the radial menu's
+        // chat action is used, so reactivate the whole chain for the probe.
+        Transform chain = chat.transform;
+        while (chain != null)
+        {
+            if (!chain.gameObject.activeSelf) chain.gameObject.SetActive(true);
+            chain = chain.parent;
+        }
+        chat.gameObject.SetActive(true);
+        Debug.Log("[AiProbe] activated ChatOllama, waiting for input");
+
+        object input = null;
+        for (int i = 0; i < 240; i++)
+        {
+            input = inputField != null ? inputField.GetValue(chat) : null;
+            if (input != null && blockField != null && !(bool)blockField.GetValue(chat)) break;
+            yield return null;
+        }
+        if (input == null)
+        {
+            Debug.LogError("[AiProbe] inputBubble was not created");
+            yield break;
+        }
+        var tmpField = input.GetType().GetField("inputField", flags);
+        var tmpInput = tmpField != null ? tmpField.GetValue(input) as TMPro.TMP_InputField : null;
+        Debug.Log("[AiProbe] input interactable=" + (tmpInput != null ? tmpInput.interactable.ToString() : "?") +
+                  " focused=" + (tmpInput != null ? tmpInput.isFocused.ToString() : "?"));
+        Debug.Log("[AiProbe] input ready, sending: " + message);
+        input.GetType().GetMethod("SetText", new[] { typeof(string) }).Invoke(input, new object[] { message });
+        submitMethod.Invoke(chat, new object[] { message });
+
+        // ChatOllama's Update() consumes its requestFinished flag and re-enables the input
+        // (blockInput=false) when the turn is done, so wait for that instead.
+        bool finished = false;
+        for (int i = 0; i < 1800; i++)
+        {
+            bool blocked = blockField != null && (bool)blockField.GetValue(chat);
+            if (!blocked)
+            {
+                finished = true;
+                break;
+            }
+            yield return null;
+        }
+        yield return null;
+
+        TMPro.TMP_Text bubble = bubbleField != null ? bubbleField.GetValue(chat) as TMPro.TMP_Text : null;
+        Debug.Log("[AiProbe] finished=" + finished + " reply=\"" + (bubble != null ? bubble.text : "<null>") + "\"");
+        string quitAfter = System.Environment.GetEnvironmentVariable("MATE_QUIT_AFTER");
+        if (int.TryParse(quitAfter, out int seconds) && seconds >= 0)
+        {
+            yield return new WaitForSeconds(seconds);
+        }
+        Application.Quit(0);
     }
 }

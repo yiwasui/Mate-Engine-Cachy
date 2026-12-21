@@ -57,7 +57,7 @@ Grouped by area; the commit-by-commit record is kept in the private development 
   tray actions; window snapping and dock sitting.
 - **Performance** — 30 FPS cap, Burst/Job-based spring bones, cached animator
   parameters, blocking PulseAudio mainloop with 8 kHz mono monitor streams, lazy
-  settings sections with a coalesced slider apply, cancellable Ollama streaming,
+  settings sections with a coalesced slider apply, cancellable AI streaming,
   memory trim. Measurements and caveats: [docs/PERFORMANCE.md](docs/PERFORMANCE.md).
   Installed footprint roughly 441 MB → 204 MB; steady-state CPU roughly halved in my
   runs (see the doc for measurement caveats).
@@ -66,10 +66,12 @@ Grouped by area; the commit-by-commit record is kept in the private development 
   Noto Sans SC fonts; Twemoji-derived emoji atlas; readable tray menu.
 - **Features** — real-time audio-reactive dancing via PulseAudio/PipeWire (PulseAudio
   or pipewire-pulse), installed-app whitelist for the dance feature, chat history
-  clearing in the Ollama client.
+  clearing in the AI client; optional Magpie integration via the
+  [magpie-agent-mateengine](https://github.com/yiwasui/magpie-agent-mateengine) plugin.
 - **Removed** — Minecraft and food-system modules, Discord Rich Presence, Steam API,
   NAudio, UniWindowController, bundled llama.cpp/LLMUnity local inference (chat uses
-  Ollama); commented-out scripts and dead assets cleaned up (Assets ~1.8 GB → ~1.3 GB).
+  an OpenAI-compatible gateway such as Magpie now); commented-out scripts and dead
+  assets cleaned up (Assets ~1.8 GB → ~1.3 GB).
 - **Dev helpers** — `MATE_DEBUG=1 ./launch.sh` opaque backdrop for clean captures;
   `./screenshot.sh` captures only the MateEngine window (KWin + Spectacle).
 
@@ -99,6 +101,9 @@ bugs there.
   (SIL OFL 1.1, [Licenses/OFL-LXGWWenKai.txt](Licenses/OFL-LXGWWenKai.txt)) and
   [Noto Sans SC](https://fonts.google.com/noto/specimen/Noto+Sans+SC)
   (SIL OFL 1.1, [Licenses/OFL-NotoSansSC.txt](Licenses/OFL-NotoSansSC.txt)).
+- Additional chat fallback fonts: Noto Sans, Noto Sans Symbols, Noto Sans Symbols 2,
+  Noto Sans Thai and Noto Sans Arabic (Apache 2.0,
+  [Licenses/APACHE-2.0-NotoSans.txt](Licenses/APACHE-2.0-NotoSans.txt)).
 - The emoji atlas is generated from [Twemoji](https://github.com/jdecked/twemoji)
   graphics (CC-BY 4.0); see
   `Assets/Resources/Fonts/Twemoji-LICENSE-GRAPHICS.txt`.
