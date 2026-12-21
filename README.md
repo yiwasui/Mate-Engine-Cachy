@@ -1,5 +1,7 @@
 # mateengine-cachy
 
+**English** | [简体中文](README.zh-CN.md)
+
 Personal fork of the Linux port of MateEngine, tuned for my own machine.
 **Not a general-purpose distribution** — if it happens to work on your setup, great; I do not test or promise compatibility elsewhere.
 
@@ -100,17 +102,3 @@ bugs there.
 - The emoji atlas is generated from [Twemoji](https://github.com/jdecked/twemoji)
   graphics (CC-BY 4.0); see
   `Assets/Resources/Fonts/Twemoji-LICENSE-GRAPHICS.txt`.
-
-## 中文
-
-本仓库是 MateEngine Linux 移植版的**个人分支**，只针对我这台机器调优，不是通用发行版。
-
-- **基准**：[Marksonthegamer/Mate-Engine-Linux-Port](https://github.com/Marksonthegamer/Mate-Engine-Linux-Port)
-  @ `ee4072a`；原始项目 [shinyflvre/Mate-Engine](https://github.com/shinyflvre/Mate-Engine)。
-- **形态**：这里只放本分支相对上游改动的文件（changes-only），不含上游的第三方素材。
-  先运行 `./fetch-upstream.sh` 生成完整 Unity 工程（默认写到 `../mateengine-cachy-full`），
-  再按上面的构建步骤操作。
-- **目标环境**：CachyOS / KDE Plasma Wayland（Unity 走 XWayland）/ AMD 核显，其它环境未测试。
-- **许可**：MateEngine Pro License v2.0（非商业、copyleft，分发修改版须公开对应源码）。
-  新增字体为 OFL 1.1，表情图集来自 Twemoji（CC-BY 4.0），许可文本见 `Licenses/` 与
-  `Assets/Resources/Fonts/`。
