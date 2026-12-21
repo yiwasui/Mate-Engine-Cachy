@@ -1,11 +1,12 @@
 {
   "name": "magpie-agent-mateengine",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Adds Mate Engine to Magpie's Agents page: pick a Magpie model and the plugin writes Mate Engine's ai.json.",
   "type": "module",
   "files": [
     "mateengine.agent.js",
     "README.md",
+    "README.zh-CN.md",
     "LICENSE"
   ],
   "keywords": [
