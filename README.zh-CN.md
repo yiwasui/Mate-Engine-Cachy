@@ -1,4 +1,4 @@
-# mateengine-cachy
+# Mate-Engine-Cachy
 
 [English](README.md) | **简体中文**
 
@@ -19,7 +19,7 @@ MateEngine Linux 移植版的个人分支，只针对我这台机器调优。
 要得到完整、可构建的 Unity 工程：
 
 ```bash
-./fetch-upstream.sh            # 默认生成 ../mateengine-cachy-full
+./fetch-upstream.sh            # 默认生成 ../Mate-Engine-Cachy-full
 ```
 
 脚本会下载 `ee4072a` 这个固定提交的上游源码，把本仓库的文件叠加上去，再按 `removed-files.txt` 删除本分支已移除的无用素材，最后打印生成路径。上游 tarball 约 560 MB（大部分是素材）。

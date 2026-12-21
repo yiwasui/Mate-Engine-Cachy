@@ -1,4 +1,4 @@
-# mateengine-cachy
+# Mate-Engine-Cachy
 
 **English** | [简体中文](README.zh-CN.md)
 
@@ -19,7 +19,7 @@ This is a **changes-only layer**, not a complete Unity project. It holds the fil
 To get a full, buildable Unity project:
 
 ```bash
-./fetch-upstream.sh            # materialises ../mateengine-cachy-full
+./fetch-upstream.sh            # materialises ../Mate-Engine-Cachy-full
 ```
 
 The script downloads the upstream source at the pinned commit (`ee4072a`), overlays this repository's files on top, applies `removed-files.txt` (the dead assets this branch dropped), and prints where the result is. The upstream tarball is ~560 MB (mostly assets).
