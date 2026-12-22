@@ -1,8 +1,64 @@
 NOTICE
 
-This software includes third-party components:
+Mate-Engine-Cachy is a personal, non-commercial fork of MateEngine. The project
+source is licensed under the MateEngine Pro License v2.0 (see LICENSE).
 
-- Qwen 2.5 1.5b LLM (Apache License 2.0)
-  Source: https://huggingface.co/Qwen/Qwen2.5-1.5B
+This repository contains source code and project configuration only. It does not
+redistribute third-party art, audio, model, font, or other binary game assets,
+including assets © 2025 Shiny. Those asset files are excluded from this public
+tree and its history. No prebuilt binaries or asset packs are distributed here.
 
-See Third Party Licenses/Qwen 2.5 1.5b/LICENSE.txt for full license text.
+Included third-party source components (their own licences apply):
+
+- NuGetForUnity — MIT License, Copyright (c) 2018 Patrick McCarthy
+  Assets/MATE ENGINE - Packages/NuGet/LICENSE
+
+- UniGLTF — MIT License, Copyright (c) 2018 ousttrue
+  Assets/MATE ENGINE - Packages/UniGLTF/LICENSE.md
+
+- VRM / MToon — MIT License, Copyright (c) 2020 VRM Consortium;
+  MToon Copyright (c) 2018 Masataka SUMI
+  Assets/MATE ENGINE - Packages/VRM/LICENSE.md
+  Assets/MATE ENGINE - Packages/VRM/MToon/LICENSE
+  VRM10 is part of the VRM/UniVRM source family; see the VRM licence above.
+
+- Poiyomi Toon Shader — MIT License, Copyright (c) 2023 Poiyomi Inc.
+  Assets/MATE ENGINE - Shaders/com.poiyomi.toon-9.2.79/LICENSE
+
+- lilToon — MIT License, Copyright (c) 2020-present lilxyzw
+  Assets/MATE ENGINE - Shaders/jp.lilxyzw.liltoon-1.8.5/LICENSE
+
+- kage — MIT License, Copyright (c) 2022 Ending Hsiao
+  Assets/MATE ENGINE - Shaders/kage-master/kage-master/kage-BRP/LICENSE
+
+- kdotool — Apache License 2.0
+  Plugins/kdotool-main/LICENSE
+
+- magpie-agent-mateengine — MIT License, Copyright (c) 2026 yiwasui
+  tools/magpie-agent-mateengine/LICENSE
+
+System libraries and external terms referenced by LICENSE:
+
+- PulseAudio — GNU LGPL v2.1
+  Third Party Licenses/PulseAudio/LICENSE.txt
+
+- X11 libraries — MIT License
+  Third Party Licenses/X11/COPYING.txt
+
+Asset licence texts retained for attribution (the corresponding asset files are
+not redistributed in this repository):
+
+- LXGW WenKai — SIL OFL 1.1
+  Licenses/OFL-LXGWWenKai.txt
+
+- Noto Sans SC — SIL OFL 1.1
+  Licenses/OFL-NotoSansSC.txt
+
+- Noto Sans fallback fonts — Apache License 2.0
+  Licenses/APACHE-2.0-NotoSans.txt
+
+- Twemoji graphics — CC-BY 4.0
+  Licenses/Twemoji-CC-BY-4.0.txt
+
+Unity packages referenced through Packages/manifest.json are resolved by Unity
+and are not vendored in this repository unless listed above.

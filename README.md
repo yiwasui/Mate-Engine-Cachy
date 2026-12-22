@@ -14,13 +14,15 @@ Personal fork of the Linux port of MateEngine, tuned for my own machine.
 
 ## What this repository is
 
-This repository is a **complete, self-contained Unity project** — the full tree needed to build and run the port, not a patch against another repository. It begins from the unmaintained upstream Linux port above and carries this branch's changes, build/run scripts and docs.
+This repository tracks the **source code, Unity project configuration, build/run scripts and documentation** of a personal fork. It begins from the unmaintained upstream Linux port above and carries this branch's changes, build/run scripts and docs.
 
-Clone and build from the repository root; no separate upstream download step is needed.
+**Third-party assets are not included.** Art, avatars, DLCs, audio, fonts, animation controllers, scenes and other binary/game assets are excluded from this public repository (and its history) because they are not ours to redistribute — see the assets section of `LICENSE`. The maintainer keeps a full local asset tree outside version control. A fresh clone is therefore **not directly buildable**; to build, supply a matching full asset tree for your own use (see below). No prebuilt binaries or asset packs are distributed here or in the releases.
 
 ## Build
 
-From the repository root:
+The repository alone is not a complete Unity project until the local asset tree is supplied. For the maintainer's tree, that means restoring the ignored full `Assets/` content and asset-only folders from a local backup. For anyone else, start from the upstream `ee4072a` snapshot and add the assets your build needs from sources you are entitled to use.
+
+From the repository root, with the full asset tree in place:
 
 1. Build the native file-dialog plugin:
    ```bash
@@ -61,7 +63,8 @@ Grouped by area.
   runs (see the doc for measurement caveats).
 - **UI** — settings page rebuilt at runtime (auto-docking, themes, Esc to close);
   avatar library as slim rows; simplified-Chinese localisation; LXGW WenKai +
-  Noto Sans SC fonts; Twemoji-derived emoji atlas; readable tray menu.
+  Noto Sans SC fonts; Twemoji-derived emoji atlas; readable tray menu. (The font
+  and emoji asset files are not redistributed in this repository.)
 - **Features** — real-time audio-reactive dancing via PulseAudio/PipeWire (PulseAudio
   or pipewire-pulse), installed-app whitelist for the dance feature, chat history
   clearing in the AI client; optional Magpie integration via the
@@ -88,14 +91,17 @@ bugs there.
   License v2.0** ([LICENSE](LICENSE)): free, non-commercial, copyleft. If you
   distribute a modified build you must publish the full corresponding source. See the
   licence text for the exact conditions.
-- Corresponding source for this branch is this repository (the complete tree).
-  It is available under the same licence, so the complete source is obtainable
-  without any private material.
+- The version-controlled source for this branch is this repository (code, project
+  settings, build scripts and docs). It does **not** redistribute third-party
+  art/audio/model assets, including assets © Shiny; obtain those separately from
+  the upstream project or the respective rights holders. No prebuilt binary is
+  published here.
 - Upstream: [Marksonthegamer/Mate-Engine-Linux-Port](https://github.com/Marksonthegamer/Mate-Engine-Linux-Port),
   original: [shinyflvre/Mate-Engine](https://github.com/shinyflvre/Mate-Engine).
-  Third-party components keep their own licences — see `Third Party Licenses/` and
-  `NOTICE.txt` in this repository.
-- Fonts added by this branch: [LXGW WenKai](https://github.com/lxgw/LxgwWenKai)
+  Third-party components keep their own licences — see `Third Party Licenses/`,
+  `Licenses/` and `NOTICE.txt` in this repository.
+- Fonts used by this branch (font files are not redistributed here):
+  [LXGW WenKai](https://github.com/lxgw/LxgwWenKai)
   (SIL OFL 1.1, [Licenses/OFL-LXGWWenKai.txt](Licenses/OFL-LXGWWenKai.txt)) and
   [Noto Sans SC](https://fonts.google.com/noto/specimen/Noto+Sans+SC)
   (SIL OFL 1.1, [Licenses/OFL-NotoSansSC.txt](Licenses/OFL-NotoSansSC.txt)).
@@ -104,4 +110,4 @@ bugs there.
   [Licenses/APACHE-2.0-NotoSans.txt](Licenses/APACHE-2.0-NotoSans.txt)).
 - The emoji atlas is generated from [Twemoji](https://github.com/jdecked/twemoji)
   graphics (CC-BY 4.0); see
-  `Assets/Resources/Fonts/Twemoji-LICENSE-GRAPHICS.txt`.
+  [Licenses/Twemoji-CC-BY-4.0.txt](Licenses/Twemoji-CC-BY-4.0.txt).
