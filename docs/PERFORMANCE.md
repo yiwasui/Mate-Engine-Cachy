@@ -151,10 +151,10 @@
 
 ```bash
 # 构建
-./build.sh ~/build/mateengine-ui-v74
+./build.sh ~/build/mateengine-verify
 
 # 性能探针（首秒 + 每秒窗口）
-cd ~/build/mateengine-ui-v74
+cd ~/build/mateengine-verify
 MATE_BS_PROFILE=1 MATE_BS_AUTO=9999 MATE_BS_AUTO_OFF=9999 MATE_QUIT_AFTER=120 setsid ./launch.sh
 
 # 设置页（不透明背景，便于截图）

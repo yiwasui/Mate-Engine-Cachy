@@ -1,5 +1,5 @@
 #!/bin/bash
-# ci.sh - one-command build and code checks for MateEngine-Linux-Port.
+# ci.sh - one-command build and code checks for Mate-Engine-Cachy.
 #
 # Usage:
 #   ./ci.sh check             static checks only (no Unity needed)
