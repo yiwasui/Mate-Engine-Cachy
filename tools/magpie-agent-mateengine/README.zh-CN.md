@@ -57,7 +57,7 @@ Mate Engine 每条消息都会重新读取 `ai.json`，因此切换模型无需�
 ## 要求
 
 - 支持 agent 插件的 Magpie（本插件基于 0.1.6651 开发）。
-- 带有 OpenAI 兼容 AI 模块（读取 `ai.json` 的 `MateEngine.AI` 模块）的 Mate Engine 构建。上游只支持本地 Ollama 的构建不会读取 `ai.json`。个人改动层见 [Mate-Engine-Cachy](https://github.com/yiwasui/Mate-Engine-Cachy)。
+- 带有 OpenAI 兼容 AI 模块（读取 `ai.json` 的 `MateEngine.AI` 模块）的 Mate Engine 构建。上游只支持本地 Ollama 的构建不会读取 `ai.json`。个人分支见 [Mate-Engine-Cachy](https://github.com/yiwasui/Mate-Engine-Cachy)。
 
 ## 文件
 

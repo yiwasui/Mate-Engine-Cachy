@@ -57,7 +57,7 @@ Mate Engine reads `ai.json` on every message, so switching models does not requi
 ## Requirements
 
 - Magpie with agent-plugin support (this plugin was developed against 0.1.6651).
-- A Mate Engine build with the OpenAI-compatible AI module (the `MateEngine.AI` module that reads `ai.json`). The upstream/local-Ollama-only build does not read `ai.json`. My personal changes layer is [Mate-Engine-Cachy](https://github.com/yiwasui/Mate-Engine-Cachy).
+- A Mate Engine build with the OpenAI-compatible AI module (the `MateEngine.AI` module that reads `ai.json`). The upstream/local-Ollama-only build does not read `ai.json`. My fork is [Mate-Engine-Cachy](https://github.com/yiwasui/Mate-Engine-Cachy).
 
 ## Files
 

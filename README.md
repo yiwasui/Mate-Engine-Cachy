@@ -7,26 +7,20 @@ Personal fork of the Linux port of MateEngine, tuned for my own machine.
 
 | | |
 |---|---|
-| Base | [Marksonthegamer/Mate-Engine-Linux-Port](https://github.com/Marksonthegamer/Mate-Engine-Linux-Port) @ `ee4072a` |
+| Based on | [Marksonthegamer/Mate-Engine-Linux-Port](https://github.com/Marksonthegamer/Mate-Engine-Linux-Port) @ `ee4072a` (unmaintained) |
 | Original project | [shinyflvre/Mate-Engine](https://github.com/shinyflvre/Mate-Engine) |
 | Target environment | CachyOS / KDE Plasma Wayland (Unity on XWayland) / AMD (Mesa radv) |
 | Status | experimental personal branch; may be stale |
 
 ## What this repository is
 
-This is a **changes-only layer**, not a complete Unity project. It holds the files this branch changed or added on top of the upstream snapshot above, plus the build/run scripts and docs. It deliberately does not ship the third-party assets that live in the upstream repository.
+This repository is a **complete, self-contained Unity project** — the full tree needed to build and run the port, not a patch against another repository. It begins from the unmaintained upstream Linux port above and carries this branch's changes, build/run scripts and docs.
 
-To get a full, buildable Unity project:
-
-```bash
-./fetch-upstream.sh            # materialises ../Mate-Engine-Cachy-full
-```
-
-The script downloads the upstream source at the pinned commit (`ee4072a`), overlays this repository's files on top, applies `removed-files.txt` (the dead assets this branch dropped), and prints where the result is. The upstream tarball is ~560 MB (mostly assets).
+Clone and build from the repository root; no separate upstream download step is needed.
 
 ## Build
 
-After `fetch-upstream.sh`, from the full tree:
+From the repository root:
 
 1. Build the native file-dialog plugin:
    ```bash
@@ -46,13 +40,12 @@ After `fetch-upstream.sh`, from the full tree:
    `mateengine` launcher.
 
 Static checks and a build wrapper live in the repo root: `./ci.sh check` runs the same
-shell/JSON/tracked-file checks as CI without Unity (in this changes-only layer the Unity
-`.meta` check is skipped), and `./ci.sh build [OUT]` wraps `build.sh` and verifies the
-binary in the materialised full tree.
+shell/JSON/Unity `.meta`/tracked-file checks as CI without Unity, and
+`./ci.sh build [OUT]` wraps `build.sh` and verifies the produced binary.
 
 ## What this branch changes
 
-Grouped by area; the commit-by-commit record is kept in the private development repo.
+Grouped by area.
 
 - **Unity / platform** — port to Unity 6000.5.11f1: Linux IME support and 6000.5 API
   compatibility; XWayland backend forced by the launcher, KWin scripting backend
@@ -94,14 +87,13 @@ bugs there.
   License v2.0** ([LICENSE](LICENSE)): free, non-commercial, copyleft. If you
   distribute a modified build you must publish the full corresponding source. See the
   licence text for the exact conditions.
-- Corresponding source for this branch = this repository's changes layer **plus** the
-  upstream snapshot at `ee4072a` (public; `fetch-upstream.sh` materialises exactly
-  that tree). Both parts are available under the same licence, so the complete source
-  is obtainable without any private material.
+- Corresponding source for this branch is this repository (the complete tree).
+  It is available under the same licence, so the complete source is obtainable
+  without any private material.
 - Upstream: [Marksonthegamer/Mate-Engine-Linux-Port](https://github.com/Marksonthegamer/Mate-Engine-Linux-Port),
   original: [shinyflvre/Mate-Engine](https://github.com/shinyflvre/Mate-Engine).
-  Third-party components keep their own licences — see upstream's `Third Party
-  Licenses/` and `NOTICE.txt` once materialised.
+  Third-party components keep their own licences — see `Third Party Licenses/` and
+  `NOTICE.txt` in this repository.
 - Fonts added by this branch: [LXGW WenKai](https://github.com/lxgw/LxgwWenKai)
   (SIL OFL 1.1, [Licenses/OFL-LXGWWenKai.txt](Licenses/OFL-LXGWWenKai.txt)) and
   [Noto Sans SC](https://fonts.google.com/noto/specimen/Noto+Sans+SC)

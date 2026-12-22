@@ -93,20 +93,14 @@ check_unity_assets() {
         warnf "python3 not installed - skipped asset/meta checks"
         return
     fi
-    # The changes-only layer (Mate-Engine-Cachy) ships only overridden files, so
-    # unchanged .meta files stay in the upstream snapshot. Missing-meta checks
-    # are only meaningful for a complete Unity project.
-    local partial=0
-    [ -d "Assets/MATE ENGINE - Avatar" ] || partial=1
     local out rc
-    out="$(python3 - "$partial" <<'PY'
+    out="$(python3 - <<'PY'
 import collections
 import os
 import re
 import sys
 
 ROOT = "Assets"
-partial = len(sys.argv) > 1 and sys.argv[1] == "1"
 if not os.path.isdir(ROOT):
     print("no Assets directory, skipped")
     sys.exit(0)
@@ -132,7 +126,7 @@ for dirpath, dirnames, filenames in os.walk(ROOT):
             if m:
                 guids[m.group(1)].append(path)
         else:
-            if partial or name.startswith("."):
+            if name.startswith("."):
                 continue
             # Unity imports a macOS .bundle as a single asset; its contents need no meta.
             if ".bundle" + os.sep in path:
@@ -149,8 +143,6 @@ for p in dangling:
 for g, v in dups.items():
     print("duplicate GUID %s: %s" % (g, ", ".join(v)))
 
-if partial:
-    print("partial tree: missing-.meta check skipped")
 print("summary missing=%d dangling=%d duplicate_guid=%d" % (len(missing), len(dangling), len(dups)))
 # Hard failure on missing meta or duplicate GUIDs; dangling is only a warning.
 sys.exit(2 if (missing or dups) else (1 if dangling else 0))
@@ -159,7 +151,7 @@ PY
     rc=$?
     [ -n "$out" ] && printf '%s\n' "$out" | sed 's/^/  /'
     case "$rc" in
-        0) if [ "$partial" -eq 1 ]; then warnf "changes-only layer - missing-.meta check skipped"; else pass "all Assets have .meta, no duplicate GUIDs"; fi ;;
+        0) pass "all Assets have .meta, no duplicate GUIDs" ;;
         1) warnf "dangling .meta files (asset removed) - clean up if unintended" ;;
         *) fail "missing .meta or duplicate GUID" ;;
     esac
