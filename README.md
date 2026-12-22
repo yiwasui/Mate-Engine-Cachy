@@ -2,7 +2,7 @@
 
 **English** | [简体中文](README.zh-CN.md)
 
-Personal fork of the Linux port of MateEngine, tuned for my own machine.
+Personal source-only derivative of the Linux port of MateEngine, tuned for my own machine.
 **Not a general-purpose distribution** — if it happens to work on your setup, great; I do not test or promise compatibility elsewhere.
 
 | | |
@@ -10,11 +10,11 @@ Personal fork of the Linux port of MateEngine, tuned for my own machine.
 | Based on | [Marksonthegamer/Mate-Engine-Linux-Port](https://github.com/Marksonthegamer/Mate-Engine-Linux-Port) @ `ee4072a` (unmaintained) |
 | Original project | [shinyflvre/Mate-Engine](https://github.com/shinyflvre/Mate-Engine) |
 | Target environment | CachyOS / KDE Plasma Wayland (Unity on XWayland) / AMD (Mesa radv) |
-| Status | experimental personal branch; may be stale |
+| Status | experimental personal source-only derivative; may be stale |
 
 ## What this repository is
 
-This repository tracks the **source code, Unity project configuration, build/run scripts and documentation** of a personal fork. It begins from the unmaintained upstream Linux port above and carries this branch's changes, build/run scripts and docs.
+This repository tracks the **source code, Unity project configuration, build/run scripts and documentation** of a personal source-only derivative. It begins from the unmaintained upstream Linux port above and carries this derivative's changes, build/run scripts and docs.
 
 **Third-party assets are not included.** Art, avatars, DLCs, audio, fonts, animation controllers, scenes and other binary/game assets are excluded from this public repository (and its history) because they are not ours to redistribute — see the assets section of `LICENSE`. The maintainer keeps a full local asset tree outside version control. A fresh clone is therefore **not directly buildable**; to build, supply a matching full asset tree for your own use (see below). No prebuilt binaries or asset packs are distributed here or in the releases.
 
@@ -87,7 +87,7 @@ bugs there.
 
 ## License & attribution
 
-- This fork and everything derived from upstream is under the **MateEngine Pro
+- This derivative branch and everything derived from upstream is under the **MateEngine Pro
   License v2.0** ([LICENSE](LICENSE)): free, non-commercial, copyleft. If you
   distribute a modified build you must publish the full corresponding source. See the
   licence text for the exact conditions.

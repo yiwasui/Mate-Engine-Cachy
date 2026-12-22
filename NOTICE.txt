@@ -1,6 +1,6 @@
 NOTICE
 
-Mate-Engine-Cachy is a personal, non-commercial fork of MateEngine. The project
+Mate-Engine-Cachy is a personal, non-commercial source-only derivative of MateEngine. The project
 source is licensed under the MateEngine Pro License v2.0 (see LICENSE).
 
 This repository contains source code and project configuration only. It does not

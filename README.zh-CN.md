@@ -2,7 +2,7 @@
 
 [English](README.md) | **简体中文**
 
-MateEngine Linux 移植版的个人分支，只针对我这台机器调优。
+MateEngine Linux 移植版的个人源码衍生分支，只针对我这台机器调优。
 **不是通用发行版** —— 如果你的环境正好能跑，那很好；我不测试、也不承诺其它环境的兼容性。
 
 | | |
@@ -10,11 +10,11 @@ MateEngine Linux 移植版的个人分支，只针对我这台机器调优。
 | 起点 | [Marksonthegamer/Mate-Engine-Linux-Port](https://github.com/Marksonthegamer/Mate-Engine-Linux-Port) @ `ee4072a`（已停止维护） |
 | 原始项目 | [shinyflvre/Mate-Engine](https://github.com/shinyflvre/Mate-Engine) |
 | 目标环境 | CachyOS / KDE Plasma Wayland（Unity 走 XWayland）/ AMD（Mesa radv） |
-| 状态 | 实验性个人分支，可能随时过时 |
+| 状态 | 实验性个人源码衍生分支，可能随时过时 |
 
 ## 这个仓库是什么
 
-本仓库收录这个个人分支的**源代码、Unity 工程配置、构建/运行脚本和文档**。它以上面那个已停止维护的 Linux 移植为起点，包含本分支的代码改动、构建/运行脚本和文档。
+本仓库收录这个个人源码衍生分支的**源代码、Unity 工程配置、构建/运行脚本和文档**。它以上面那个已停止维护的 Linux 移植为起点，包含本分支的代码改动、构建/运行脚本和文档。
 
 **不包含第三方素材。** 美术、头像、DLC、音频、字体、动画控制器、场景及其它二进制/游戏素材不随这个公开仓库（及其历史）分发，因为它们并非由我们授权再分发——详见 `LICENSE` 的素材条款。维护者在本地版本控制之外保留了完整素材树。因此全新克隆**不能直接构建**；如需构建，请自行提供匹配的完整素材树（见下）。本仓库及其 release 均不附带预编译二进制或素材包。
 
@@ -58,8 +58,8 @@ MateEngine Linux 移植版的个人分支，只针对我这台机器调优。
 
 ## 许可与归属
 
-- 本分支及所有衍生自上游的部分都采用 **MateEngine Pro License v2.0**（[LICENSE](LICENSE)）：免费、非商业、copyleft。分发修改版时必须公开完整的对应源码；具体条件以许可原文为准。
-- 本分支纳入版本控制的源码就是本仓库（代码、工程配置、构建脚本和文档）。它**不**再分发第三方美术/音频/模型素材，包括 © Shiny 的素材；这些素材请另行从上游项目或相应权利人处取得。本仓库不发布预编译二进制。
+- 本衍生分支及所有衍生自上游的部分都采用 **MateEngine Pro License v2.0**（[LICENSE](LICENSE)）：免费、非商业、copyleft。分发修改版时必须公开完整的对应源码；具体条件以许可原文为准。
+- 本衍生分支纳入版本控制的源码就是本仓库（代码、工程配置、构建脚本和文档）。它**不**再分发第三方美术/音频/模型素材，包括 © Shiny 的素材；这些素材请另行从上游项目或相应权利人处取得。本仓库不发布预编译二进制。
 - 上游：[Marksonthegamer/Mate-Engine-Linux-Port](https://github.com/Marksonthegamer/Mate-Engine-Linux-Port)；原始项目：[shinyflvre/Mate-Engine](https://github.com/shinyflvre/Mate-Engine)。第三方组件保留各自许可，见本仓库的 `Third Party Licenses/`、`Licenses/` 与 `NOTICE.txt`。
 - 本分支使用的字体（字体文件不在本仓库内分发）：[LXGW WenKai 霞鹜文楷](https://github.com/lxgw/LxgwWenKai)（SIL OFL 1.1，[Licenses/OFL-LXGWWenKai.txt](Licenses/OFL-LXGWWenKai.txt)）与 [Noto Sans SC](https://fonts.google.com/noto/specimen/Noto+Sans+SC)（SIL OFL 1.1，[Licenses/OFL-NotoSansSC.txt](Licenses/OFL-NotoSansSC.txt)）。
 - 聊天回退字体：Noto Sans、Noto Sans Symbols、Noto Sans Symbols 2、Noto Sans Thai、Noto Sans Arabic（Apache 2.0，见 [Licenses/APACHE-2.0-NotoSans.txt](Licenses/APACHE-2.0-NotoSans.txt)）。
