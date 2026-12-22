@@ -1,0 +1,36 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  static-checks:
+    name: Static checks
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Ensure check tools
+        run: |
+          # jq, python3 and shellcheck ship with the ubuntu runner image; install
+          # any that are missing so the check set never silently degrades.
+          missing=()
+          command -v jq >/dev/null 2>&1 || missing+=(jq)
+          command -v shellcheck >/dev/null 2>&1 || missing+=(shellcheck)
+          command -v python3 >/dev/null 2>&1 || missing+=(python3)
+          if [ ${#missing[@]} -gt 0 ]; then
+            sudo apt-get update
+            sudo apt-get install -y "${missing[@]}"
+          fi
+          jq --version
+          shellcheck --version | head -n 2
+          python3 --version
+
+      - name: Run checks
+        run: ./ci.sh check

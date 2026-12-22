@@ -45,6 +45,11 @@ After `fetch-upstream.sh`, from the full tree:
 4. `./install.sh` (from the build output) installs to `/opt/MateEngineX` and adds the
    `mateengine` launcher.
 
+Static checks and a build wrapper live in the repo root: `./ci.sh check` runs the same
+shell/JSON/tracked-file checks as CI without Unity (in this changes-only layer the Unity
+`.meta` check is skipped), and `./ci.sh build [OUT]` wraps `build.sh` and verifies the
+binary in the materialised full tree.
+
 ## What this branch changes
 
 Grouped by area; the commit-by-commit record is kept in the private development repo.

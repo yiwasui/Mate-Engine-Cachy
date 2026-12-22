@@ -39,6 +39,8 @@ MateEngine Linux 移植版的个人分支，只针对我这台机器调优。
 3. 运行依赖见上游 README：`libpulse`/`pipewire-pulse`、GTK 3、`libayatana-appindicator`，以及 X11/Xext/Xrender/Xdamage/Xcursor/Xrandr/Xcomposite 系列库，和一个支持混成的桌面环境。
 4. 在构建输出里运行 `./install.sh`，会安装到 `/opt/MateEngineX` 并添加 `mateengine` 启动命令。
 
+静态检查和构建包装脚本在仓库根目录：`./ci.sh check` 运行与 CI 相同的 shell/JSON/跟踪文件检查，不需要 Unity（在改动层里会跳过 Unity `.meta` 检查）；`./ci.sh build [输出目录]` 封装 `build.sh`，在生成的完整工程里校验产物。
+
 ## 本分支改了什么
 
 按领域归类；逐提交记录保留在私有的开发仓库里。
