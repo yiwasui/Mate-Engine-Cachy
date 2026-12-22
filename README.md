@@ -67,9 +67,10 @@ Grouped by area.
   clearing in the AI client; optional Magpie integration via the
   [magpie-agent-mateengine](https://github.com/yiwasui/magpie-agent-mateengine) plugin.
 - **Removed** — Minecraft and food-system modules, Discord Rich Presence, Steam API,
-  NAudio, UniWindowController, bundled llama.cpp/LLMUnity local inference (chat uses
-  an OpenAI-compatible gateway such as Magpie now); commented-out scripts and dead
-  assets cleaned up (Assets ~1.8 GB → ~1.3 GB).
+  NAudio, bundled llama.cpp/LLMUnity local inference (chat uses an OpenAI-compatible
+  gateway such as Magpie now); commented-out scripts and dead assets cleaned up
+  (Assets ~1.8 GB → ~1.3 GB). The main scene no longer uses `UniWindowController`;
+  its legacy script and the two non-build scenes that reference it remain.
 - **Dev helpers** — `MATE_DEBUG=1 ./launch.sh` opaque backdrop for clean captures;
   `./screenshot.sh` captures only the MateEngine window (KWin + Spectacle).
 

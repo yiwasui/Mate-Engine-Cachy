@@ -44,7 +44,7 @@ MateEngine Linux 移植版的个人分支，只针对我这台机器调优。
 - **性能** —— 30 FPS 上限、Burst/Job 化弹簧骨骼、动画参数缓存、阻塞式 PulseAudio 主循环 + 8 kHz 单声道监听流、设置页分区懒加载与滑块应用合并、可取消的 AI 流式回答、内存削减。测量数据与口径见 [docs/PERFORMANCE.md](docs/PERFORMANCE.md)。安装体积约 441 MB → 204 MB；稳态 CPU 在我的测量里大约减半（口径说明见文档）。
 - **界面** —— 设置页运行时重建（自动停靠、主题、Esc 关闭）；头像库改为细行式列表；简体中文本地化；LXGW WenKai + Noto Sans SC 字体；由 Twemoji 生成的表情图集；更易读的托盘菜单。
 - **功能** —— 通过 PulseAudio/PipeWire 实时跳舞（需要 PulseAudio 或 pipewire-pulse）、按已安装应用设置跳舞白名单、AI 客户端清空聊天记录；可选通过 [magpie-agent-mateengine](https://github.com/yiwasui/magpie-agent-mateengine) 插件接入 Magpie。
-- **移除** —— Minecraft 与投喂系统模块、Discord Rich Presence、Steam API、NAudio、UniWindowController、捆绑的 llama.cpp/LLMUnity 本地推理（聊天改用 OpenAI 兼容网关，如 Magpie）；清理注释掉的脚本与无用素材（Assets 从约 1.8 GB 降到约 1.3 GB）。
+- **移除** —— Minecraft 与投喂系统模块、Discord Rich Presence、Steam API、NAudio、捆绑的 llama.cpp/LLMUnity 本地推理（聊天改用 OpenAI 兼容网关，如 Magpie）；清理注释掉的脚本与无用素材（Assets 从约 1.8 GB 降到约 1.3 GB）。主场景已不再使用 `UniWindowController`，其遗留脚本和两个非构建场景中的引用仍保留。
 - **开发辅助** —— `MATE_DEBUG=1 ./launch.sh` 渲染不透明背景便于清晰截图；`./screenshot.sh` 只截取 MateEngine 窗口（KWin + Spectacle）。
 
 已知问题：Mod 可能无法正常加载；其它 Wayland 合成器仍不支持。
