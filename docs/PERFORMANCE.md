@@ -107,6 +107,46 @@
 - 移除开发/未使用包：collab-proxy、feature.development、memoryprofiler、multiplayer.center、visualscripting，以及 androidjni/terrain/tilemap/xr 等未使用模块；显式保留 UniGLTF 编译所需的 Burst。
 - 内存自动清理默认推迟到启动 30 秒后，并且去掉了对全部匿名映射的 `madvise(MADV_PAGEOUT)`：那会把 Mono GC 堆和 JIT 代码换出，下一次交互又换回来，造成可见卡顿。现在只做 GC + `UnloadUnusedAssets` + `malloc_trim`，需要时仍可在设置里开启自动清理。
 
+## 启动时间（2026-12-22，v79）
+
+双击图标到"小宠物可见可交互"的时间几乎全部花在启动之前与引擎内部。这一轮先做**逐阶段计时**，再只动测得最贵、且可以安全改动的两处 `launch.sh` 开销。
+
+### 实测对比
+
+口径：从 `launch.sh` 开始执行算起，用 8–10 ms 轮询 `~/.config/unity3d/Shinymoon/MateEngineX/Player.log` 的里程碑行；每条跑 3 次取范围。两版脚本跑的是同一个二进制、同一份场景，只有 `launch.sh` 不同。
+
+| 里程碑（Player.log） | 旧 `launch.sh` | 新 `launch.sh` | 变化 |
+| --- | --- | --- | --- |
+| `Loading player data from …/data.unity3d` | 0.95–0.97 s | 0.25–0.27 s | −0.70 s |
+| `[Receiver] Awake! Avatar` + `Unity window handle`（宠物出现） | 1.92–1.96 s | 1.22–1.25 s | −0.70 s |
+| `[BSProbe] probe ready`（可交互/可对话） | 2.21–2.26 s | 1.52–1.54 s | −0.70 s |
+| `launch.sh` 自身开销（首个引擎日志之前） | 0.749 s | 0.096 s | −0.65 s |
+
+即：**到宠物出现 1.94 s → 1.23 s（约 −37%），到完全就绪 2.23 s → 1.53 s（约 −31%）**。
+
+### 1. 单实例守卫：562 ms → 11 ms
+
+旧实现对 `/proc/[0-9]*/exe` 逐个 `readlink`，本机 412 个进程就是 412 次 fork，实测 562 ms，占旧启动脚本 75% 的时间。现在用一条 `ls -l /proc/[0-9]*/exe | grep -q 'MateEngineX\.x86_64'`（同样解析真实可执行文件路径，而不是命令行，所以 Unity 编辑器构建时 argv 里的 `--output …/MateEngineX.x86_64` 不会被误判为已运行的实例），实测 10.9 ms。
+
+### 2. ARGB visual 探测：184 ms → 88 ms
+
+旧脚本第一次 `glxinfo` 的正则写成单空格（`32 tc  0  32 …`），而 Mesa 实际输出在 `0x077 32 tc  0` 之后是单空格、其余分隔不定，导致第一次必然匹配失败，于是又跑了一次 `glxinfo`，合计约 184 ms。现在只跑一次、用 `+` 宽松匹配（`32 tc +0 +32 +0 r +y +\. +8 +8 +8 +8`），88 ms 左右；`xdpyinfo` 兜底保持不变。取到的 visual 仍是 `0x077`（与旧脚本、`xdpyinfo` 的 `0x77` 一致），透明背景行为不变。
+
+### 3. 启动阶段分解（新脚本，实测）
+
+- `0.00–0.13 s`：bash 脚本（守卫 + 单次 `glxinfo` + `realpath`/`uname`）与 exec。
+- `0.13–0.25 s`：Unity 首行日志（`System Language: zh_CN` 等）→ `Loading player data`；引擎侧 `localectl` 子进程随之启动。
+- `0.25–0.52 s`：Mono 域重置、PhysX 初始化、窗口 1536×1024 与交换链创建。
+- `0.52–0.74 s`：场景反序列化（安静期，无日志），结束时打印 `UnloadTime`。
+- `0.74–1.21 s`：全部 `Awake`/`OnEnable`/`Start` 回调（`PulseAudio mainloop initialized` 1.11 s、`FPS set to: 30` 与 Avatar 绑定 1.21 s）。
+- `1.21–1.52 s`：首帧渲染与探针就绪。
+
+`perf` 采样（`task-clock:u --all-user` + jitmap 钩子）显示这段以引擎/Mono 内部为主：`monoeg_g_hash_table_lookup_extended` 3.15%、`mono_metadata_decode_row_col`、`mono_conc_hashtable_lookup` 等元数据查找，UnityPlayer 23.6%、libc 11.8%，应用脚本（`[JIT]`）只占 4.94% —— 场景加载与激活不吃 job worker（`MATE_JOB_WORKERS=1/4/8/12` 启动时间完全一致），也不是字形生成（启动采样中没有任何 `glyph`/`font`/`FreeType` 符号）。
+
+### 4. 首秒 14 fps 的真相
+
+探针首个窗口仍报 `fps=14 max≈780 ms`，但那是**加载帧**的 `Time.unscaledDeltaTime`：窗口里 26 帧是 33.3 ms，另外两帧是 333/780 ms，正好等于场景加载与首帧渲染的时间。加载完成后没有复现性的卡顿（`hitches=0`，`perf` 显示主线程再无 >69 ms 的阻塞）。所以"首秒 14 fps"是计时口径问题，不是可修的逐帧卡顿。
+
 ## 验证方式
 
 ```bash
@@ -140,8 +180,25 @@ MATE_DEBUG=1 MATE_AUTO_OPEN_SETTINGS=1 MATE_QUIT_AFTER=20 setsid ./launch.sh
 
 ## 已知限制与后续方向
 
-- 首帧启动尖峰仍在（约 0.4–0.9 秒）；后续可考虑把 VRM/场景首帧资源与 Vulkan 管线预热拆分、或延迟加载不立即使用的模块。
+- 启动尖峰已从"脚本开销"里摘掉（见上节：到宠物出现 1.94 s → 1.23 s）；剩下的 1.0–1.2 s 全部在引擎内部：约 0.27 s 引擎/Mono 初始化、约 0.47 s 场景反序列化与 `Awake`、约 0.3 s 首帧渲染。想再往下压需要构建侧改动（例如把不立即使用的 UI/配件拆成首帧之后再加载的场景或 AssetBundle，或用 Instrumentation 构建逐个测场景脚本的 `Awake` 耗时），本轮未做。
+- 旧脚本的首帧尖峰记录（约 0.4–0.9 秒）中，约 0.7 秒其实是 `launch.sh` 自身开销，已被本轮消除。
 - CPU 稳态约 15% 对一个 30 FPS 的 Unity 桌宠仍偏高；剩余热点可用 Unity Profiler / Linux `perf` 进一步定位（主线程约 5%，Job.Worker 约 5%）。
 - 内存中约 490 MB 匿名占用主要来自解压后的资源与 Unity 引擎；如需继续压缩，需要逐项审计资源包（纹理、动画、插件）。
 - 设置页大分区首次构建仍需 2–3 ms，已完成懒加载；如果未来增加更多控件，可考虑进一步分块构建。
 - 自动 XTest 鼠标点击在当前 XWayland 会话中不能可靠送达窗口，因此鼠标点击类交互主要靠调试开关与代码审查验证；键盘 Esc、窗口移动、截图均已实测。
+
+## 代码/资源清理记录（2026-12-22）
+
+目标：在不破坏功能的前提下尽量精简代码。先说结论——**无法删掉“一半代码”**：仓库 C# 共 226,881 行，其中 VRM/VRM10/UniGLTF 运行时约 54.6%、Poiyomi/lilToon/kage/Mochie 着色器约 26.6%，合计 81% 是“不破坏功能”必须保留的第三方底座；项目自有代码仅约 18.5%。删掉一半行数只能整块移除 VRM 加载或着色器，等于破坏功能。
+
+实际执行（三重门槛：GUID 图 + 类名/字符串全库检索 + 构建验证）：
+
+- 删除 4 个确认死代码文件：`KeyBindHandler.cs`、`ImageSizeFixer.cs`、`AnimatorParameterHelper.cs`、空的 `MEValueChangerEditor.cs`（全库 GUID、类名、反射/AddComponent 均无引用）。
+- 删除明显未用的示例资源（GUID/字符串均 0 外部引用、且不在构建场景内）：`UMotionExamples/`（22 MB）、`UniGLTF/Runtime/Scenes/`（LookDev 示例场景 5.8 MB）、`StandaloneFileBrowser/Sample/`、`VRM/MToon/Samples/`、Poiyomi `Presets/Examples`、ThryEditor `Examples`、`VRM10/Runtime/Scenes/`。
+- 合计删除 152 个文件（含 .meta），Assets 约 −30 MB，C# 由 226,417 行降至 225,703 行（−714 行）。
+
+验证：
+
+- `./build.sh ~/build/mateengine-verify` 成功，产物 **204.0 MB**（与清理前 203.3 MB 基本一致——示例资源本就不入构建）。
+- 运行冒烟 15 s：模型 `DEFAULT AVATAR (VRMModel)` 正常加载，稳态 **30.0 FPS**、p95 33.3 ms、hitches 0，`QUIT` 正常，无脚本异常（仅环境类 DPI/PulseAudio 告警）。
+- 构建自动改写的 lilToon `lts*.shader` 与 `Thry/*.txt` 已 `git checkout HEAD --` 还原，最终工作树仅剩本次删除。

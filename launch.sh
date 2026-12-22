@@ -4,14 +4,10 @@
 # Inspect each process's actual executable rather than its command line: a Unity editor
 # build invocation carries "--output .../MateEngineX.x86_64" in its arguments and must not
 # be mistaken for a running game instance.
-already_running=0
-for exe in /proc/[0-9]*/exe; do
-    target="$(readlink "$exe" 2>/dev/null || true)"
-    case "$(basename "$target")" in
-        MateEngineX.*) already_running=1; break;;
-    esac
-done
-if [ "$already_running" = 1 ]; then
+# One `ls` lists every /proc/<pid>/exe symlink (it resolves the executable, not the command
+# line), which replaces the previous per-pid `readlink` loop. That loop forked once per
+# process on the machine and cost ~0.5 s before the game could even start.
+if ls -l /proc/[0-9]*/exe 2>/dev/null | grep -q 'MateEngineX\.x86_64'; then
     exit 0
 fi
 
@@ -31,11 +27,9 @@ else
   echo "Unknown windowmanager"
 fi
 
-visual_id=$(glxinfo 2>/dev/null | grep -i "32 tc  0  32  0 r  y .   8  8  8  8 .  .   0 24  8" | head -n1 | awk '{print $1}')
-
-if [ -z "$visual_id" ]; then
-    visual_id=$(glxinfo 2>/dev/null | grep -i "32 tc  0  32  0 r  y" | head -n1 | awk '{print $1}')
-fi
+# glxinfo costs ~0.1 s, so ask it once (the first row is the ARGB visual with a 24-bit depth
+# buffer) and fall back to xdpyinfo, which is much cheaper and prints the same visual id.
+visual_id=$(glxinfo 2>/dev/null | grep -E '32 tc +0 +32 +0 r +y +\. +8 +8 +8 +8' | head -n1 | awk '{print $1}')
 
 if [ -z "$visual_id" ]; then
     visual_id=$(xdpyinfo 2>/dev/null | grep -A 2 "visual id" | grep -B 5 "depth:.* .*32 planes" | grep "visual id" | awk '{print $3}' | head -n1)
